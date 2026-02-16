@@ -1,0 +1,58 @@
+// Update Task owners from Project Owner - Bulk Update (50 records per page)
+// CHANGE THIS VALUE: 1, 2, 3, 4... for each batch
+page_index = 17;
+portalId = "bairquality";
+recordsPerPage = 50;
+// Calculate the starting index based on page number
+startIndex = (page_index - 1) * recordsPerPage;
+info "=== BULK UPDATE - PAGE " + page_index + " ===";
+info "Starting from index: " + startIndex;
+// Step 1: Get projects for this page
+projectsUrl = "https://projectsapi.zoho.com/restapi/portal/" + portalId + "/projects/?index=" + startIndex + "&range=" + recordsPerPage + "&status=active";
+projectsResponse = invokeurl
+[
+	url :projectsUrl
+	type :GET
+	connection:"zohoprojects"
+];
+// Track counts
+updatedCount = 0;
+skippedCount = 0;
+if(projectsResponse.get("projects") != null)
+{
+	projects = projectsResponse.get("projects");
+	info "Found " + projects.size() + " projects on this page";
+	for each  project in projects
+	{
+		project_id = project.get("id");
+		project_name = project.get("name");
+		owner_id = project.get("owner_id");
+		owner_name = project.get("owner_name");
+		if(owner_id != null)
+		{
+			owner_id_str = owner_id.toString();
+			if(owner_id_str != "" && owner_id_str != "null")
+			{
+				updateUrl = "https://projectsapi.zoho.com/restapi/portal/" + portalId + "/projects/" + project_id + "/?UDF_MULTIUSER2=" + owner_id_str;
+				updateResponse = invokeurl
+				[
+					url :updateUrl
+					type :POST
+					connection:"zohoprojects"
+				];
+				if(updateResponse.get("projects") != null)
+				{
+					updatedCount = updatedCount + 1;
+					info "Updated: " + project_name + " -> " + owner_name;
+				}
+			}
+		}
+		else
+		{
+			skippedCount = skippedCount + 1;
+		}
+	}
+}
+info "=== DONE - Page " + page_index + " ===";
+info "Updated: " + updatedCount + " | Skipped: " + skippedCount;
+return "Page " + page_index + " - Updated: " + updatedCount;
