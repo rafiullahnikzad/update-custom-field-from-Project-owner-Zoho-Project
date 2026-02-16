@@ -1,7 +1,7 @@
 // Update Task owners from Project Owner - Bulk Update (50 records per page)
 // CHANGE THIS VALUE: 1, 2, 3, 4... for each batch
 page_index = 17;
-portalId = "bairquality";
+portalId = "bality";
 recordsPerPage = 50;
 // Calculate the starting index based on page number
 startIndex = (page_index - 1) * recordsPerPage;
